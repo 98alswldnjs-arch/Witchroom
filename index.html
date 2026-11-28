@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>마녀의 방 — 분기별 타로 제너럴 리딩</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #110d16;
+      --bg-card: #191321;
+      --border-soft: rgba(214, 177, 120, 0.28);
+      --gold: #d6b178;
+      --text-main: #f2eadc;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-serif-kr {
+      font-family: 'Gowun Batang', Georgia, serif;
+    }
+    .cta-btn {
+      background: linear-gradient(180deg, #dfbb82 0%, #b7894c 100%);
+      color: #150f1b;
+      border: 1px solid #f2d8ac;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 10px 24px rgba(214, 177, 120, 0.25);
+    }
+    .cta-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Gemstone hover */
+    .gem-btn {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .gem-btn:hover {
+      transform: translateY(-5px) scale(1.03);
+      border-color: rgba(242, 216, 172, 0.85);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 22px rgba(214, 177, 120, 0.28);
+    }
+    .gem-btn.is-picked {
+      transform: scale(1.06);
+      border-color: #f3d7a4;
+      box-shadow: 0 0 32px rgba(235, 198, 134, 0.5);
+    }
+
+    /* 3D Tarot Card Flip */
+    .card-scene {
+      perspective: 1000px;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+    .card-front {
+      transform: rotateY(180deg);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.45s ease-out forwards; }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .pulse-soft { animation: pulseSoft 2.2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
+
+  <!-- Clean Non-Overlapping Header -->
+  <header class="sticky top-0 z-30 border-b border-amber-200/10 bg-[#110d16]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+      <button
+        id="btn-home-top"
+        type="button"
+        class="font-serif-kr text-sm font-bold tracking-wider text-amber-100 transition hover:text-amber-50 sm:text-base"
+      >
+        ✦ 마녀의 방
+      </button>
+      <button
+        id="btn-reset-top"
+        type="button"
+        class="hidden rounded-full border border-stone-700 bg-[#191321] px-3.5 py-1 text-xs text-stone-300 transition hover:border-amber-200/50 hover:text-amber-100"
+      >
+        처음으로
+      </button>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+
+    <!-- STAGE 1: HERO / 대문 (UNOBSTRUCTED ARTWORK) -->
+    <section id="stage-hero" class="fade-up flex flex-col items-center">
+      <!-- Unobstructed 16:9 Witch's Room Hero Image -->
+      <div class="w-full overflow-hidden rounded-2xl border border-amber-200/25 bg-[#191321] shadow-2xl">
+        <img
+          src="assets/hero_room.jpg"
+          alt="마녀의 방"
+          class="block aspect-video w-full object-cover"
+        />
+      </div>
+
+      <!-- Clean Minimal Title & CTA Below the Artwork -->
+      <div class="mt-7 flex w-full max-w-xl flex-col items-center text-center sm:mt-8">
+        <h1 class="font-serif-kr text-2xl font-bold tracking-wide text-amber-50 sm:text-3xl">
+          마녀의 방
+        </h1>
+        <p class="mt-2 break-keep text-sm text-stone-400">
+          분기별 4장 · 조언 1장 타로 제너럴 리딩
+        </p>
+        <button
+          id="btn-enter-room"
+          type="button"
+          class="cta-btn mt-6 rounded-full px-8 py-3.5 font-serif-kr text-base font-bold tracking-wide"
+        >
+          내 운명 선택하기
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: IMMERSION & HORIZONTAL 4-COLUMN IMAGE-ONLY GEMSTONES -->
+    <section id="stage-immersion" class="hidden fade-up mx-auto max-w-3xl py-6 sm:py-10">
+      <div class="mb-8 rounded-2xl border border-amber-200/20 bg-[#181220] px-5 py-6 text-center sm:px-8">
+        <p id="immersion-line" class="font-serif-kr break-keep min-h-[2.8rem] text-base leading-relaxed text-amber-50 sm:text-lg">
+          <!-- Typed dialogue -->
+        </p>
+        <button
+          id="btn-next-line"
+          type="button"
+          class="pulse-soft mt-3 inline-flex items-center gap-1 text-xs text-amber-200/80 transition hover:text-amber-100"
+        >
+          터치해서 계속 ▾
+        </button>
+      </div>
+
+      <!-- Strictly Horizontal 4-Column Pure Image Gemstone Tray -->
+      <div id="gem-tray-wrap" class="hidden fade-up">
+        <div id="gem-tray" class="grid grid-cols-4 gap-2.5 sm:gap-5">
+          <!-- 4 Pure Gemstone Images Populated by JS -->
+        </div>
+        <p id="gem-status-hint" class="mt-5 text-center text-xs text-stone-400 sm:text-sm">
+          시선이 머무는 원석을 선택하세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- STAGE 3: READING (HORIZONTAL 4 CARDS + CENTERED ADVICE CARD BELOW + FULL UNCUT READING) -->
+    <section id="stage-reading" class="hidden fade-up">
+      <!-- Top Bar with Selected Gemstone & Controls -->
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200/20 bg-[#181220] px-4 py-3">
+        <div class="flex items-center gap-3">
+          <img
+            id="reading-gem-thumb"
+            src=""
+            alt="선택한 원석"
+            class="h-10 w-10 rounded-lg border border-amber-300/40 object-cover"
+          />
+          <div>
+            <p class="font-serif-kr text-sm font-bold text-amber-100">분기별 제너럴 리딩</p>
+            <p class="text-[11px] text-stone-400">카드를 눌러 한 장씩 뒤집어 보세요</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-reveal-all"
+            type="button"
+            class="rounded-full border border-amber-300/40 bg-amber-950/40 px-3.5 py-1.5 text-xs font-medium text-amber-100 transition hover:bg-amber-900/50"
+          >
+            모두 펼치기
+          </button>
+          <button
+            id="btn-repick-gem"
+            type="button"
+            class="rounded-full border border-stone-700 bg-[#110d16] px-3.5 py-1.5 text-xs text-stone-300 transition hover:border-amber-200/45 hover:text-amber-100"
+          >
+            원석 다시 고르기
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Quarterly Cards: STRICTLY 1 HORIZONTAL ROW (grid-cols-4 even on mobile) -->
+      <div id="quarters-grid" class="grid grid-cols-4 gap-2 sm:gap-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- 1 Advice Card: Centered Below the 4-Card Row -->
+      <div class="mt-6 flex flex-col items-center sm:mt-8">
+        <div class="mb-2 flex items-center gap-2">
+          <span class="h-px w-8 bg-amber-300/30"></span>
+          <span class="font-serif-kr text-xs font-bold tracking-wider text-amber-300">추가 조언 카드</span>
+          <span class="h-px w-8 bg-amber-300/30"></span>
+        </div>
+        <div id="advice-slot-wrapper" class="w-[34%] min-w-[116px] max-w-[190px]">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Full Uncut Reading Section (Updates Live as Cards Flip — Never Truncated) -->
+      <div id="reading-list" class="mt-8 space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-full border border-amber-300/40 bg-[#191321]/95 px-5 py-2.5 text-xs text-amber-100 opacity-0 shadow-2xl transition-all duration-300 sm:text-sm"></div>
+
+  <script>
+    const CARD_BACK_IMG = 'assets/card_back.jpg';
+
+    const CARDS = {
+      magician: {
+        num: 'I',
+        name: '마법사',
+        en: 'The Magician',
+        image: 'assets/card_magician.jpg',
+        keyword: '실행력 · 시작의 주도권',
+        quarterText: '이미 손안에 필요한 재료가 모두 모여 있는 시기입니다. 머릿속에만 두었던 계획이나 아이디어를 실제로 꺼내 보이면 주변의 반응이 빠르게 따라옵니다. 완벽하게 다듬으려다 타이밍을 놓치기보다, 지금 가진 것으로 먼저 판을 여는 편이 유리합니다.',
+        adviceText: '부족한 조건을 채우느라 멈춰 서기보다, 지금 당장 쓸 수 있는 도구를 조합해 첫 시도를 만들어 보세요.'
+      },
+      priestess: {
+        num: 'II',
+        name: '여사제',
+        en: 'The High Priestess',
+        image: 'assets/card_priestess.jpg',
+        keyword: '직관 · 고요한 관찰',
+        quarterText: '겉으로 드러난 말보다 행간의 분위기와 내면의 직감이 훨씬 정확한 시기입니다. 억지로 결론을 밀어붙이기보다 한 발 물러서서 흐름을 지켜볼 때 숨겨져 있던 의도나 진짜 선택지가 또렷하게 드러납니다.',
+        adviceText: '주변의 시끄러운 의견에서 잠시 거리를 두고, 처음 스쳤던 당신의 직감이 가리키는 방향을 믿어보세요.'
+      },
+      wheel: {
+        num: 'X',
+        name: '운명의 수레바퀴',
+        en: 'Wheel of Fortune',
+        image: 'assets/card_wheel.jpg',
+        keyword: '전환점 · 흐름의 반전',
+        quarterText: '예상치 못한 계기로 주변의 판이 바뀌며 새로운 순환이 시작됩니다. 이전 방식만 고집하기보다 바뀐 흐름의 방향을 빠르게 읽고 올라타는 유연함이 큰 기회로 이어집니다. 우연처럼 들어오는 제안이나 만남을 가볍게 넘기지 마세요.',
+        adviceText: '지나간 패턴에 매달리지 마세요. 지금 찾아온 변화는 다음 장으로 넘어가기 위한 자연스러운 신호입니다.'
+      },
+      star: {
+        num: 'XVII',
+        name: '별',
+        en: 'The Star',
+        image: 'assets/card_star.jpg',
+        keyword: '회복 · 맑은 영감',
+        quarterText: '지쳤던 마음이 차분히 회복되고 멀리 내다볼 수 있는 시야가 트이는 시기입니다. 무리하게 힘을 주기보다 진솔하고 담백한 태도를 유지할 때, 당신의 결을 알아보는 사람과 좋은 인연이 자연스럽게 닿습니다.',
+        adviceText: '당장 눈앞의 작은 흔들림에 일희일비하지 말고, 오래 품어온 기준과 방향을 끝까지 지켜나가세요.'
+      },
+      sun: {
+        num: 'XIX',
+        name: '태양',
+        en: 'The Sun',
+        image: 'assets/card_sun.jpg',
+        keyword: '명쾌함 · 뚜렷한 결실',
+        quarterText: '안개처럼 흐릿하던 문제가 환하게 걷히고 그동안 들인 노력이 분명한 결과로 드러납니다. 숨기거나 눈치 보기보다 솔직하고 당당한 태도로 나설수록 일과 관계 모두에서 가장 좋은 반응을 얻게 됩니다.',
+        adviceText: '스스로를 작게 줄이지 마세요. 당신이 가진 장점과 성과를 분명하게 드러낼수록 길이 더 넓어집니다.'
+      }
+    };
+
+    const GEMSTONES = [
+      {
+        id: 'gem-1',
+        label: '1번 원석',
+        image: 'assets/gem_1.jpg',
+        spread: ['magician', 'wheel', 'priestess', 'sun', 'star'],
+        overview: '상반기에 직접 판을 열고 움직인 선택들이 하반기에 뚜렷한 결실로 모이는 흐름입니다.'
+      },
+      {
+        id: 'gem-2',
+        label: '2번 원석',
+        image: 'assets/gem_2.jpg',
+        spread: ['priestess', 'star', 'magician', 'wheel', 'sun'],
+        overview: '조용히 방향을 가다듬는 시간 뒤에, 하반기로 갈수록 흐름이 빠르게 트이는 구조입니다.'
+      },
+      {
+        id: 'gem-3',
+        label: '3번 원석',
+        image: 'assets/gem_3.jpg',
+        spread: ['wheel', 'magician', 'sun', 'star', 'priestess'],
+        overview: '이른 전환점을 기회로 바꾸어 나가는 해입니다. 속도가 붙을수록 중심을 지키는 태도가 중요합니다.'
+      },
+      {
+        id: 'gem-4',
+        label: '4번 원석',
+        image: 'assets/gem_4.jpg',
+        spread: ['star', 'priestess', 'wheel', 'magician', 'sun'],
+        overview: '내면의 회복과 정리가 끝난 뒤, 후반부에 주도권을 되찾아 새롭게 도약하는 흐름입니다.'
+      }
+    ];
+
+    const IMMERSION_LINES = [
+      '잠시 숨을 고르고, 눈앞에 놓일 네 개의 원석을 바라보세요.',
+      '가장 먼저 마음이 끌리는 하나를 골라주세요.'
+    ];
+
+    const SLOTS = [
+      { id: 'q1', label: '1분기', sub: '1~3월', isAdvice: false },
+      { id: 'q2', label: '2분기', sub: '4~6월', isAdvice: false },
+      { id: 'q3', label: '3분기', sub: '7~9월', isAdvice: false },
+      { id: 'q4', label: '4분기', sub: '10~12월', isAdvice: false },
+      { id: 'advice', label: '조언', sub: '핵심 조언', isAdvice: true }
+    ];
+
+    const state = {
+      stage: 'hero',
+      lineIndex: 0,
+      typingTimer: null,
+      isTyping: false,
+      selectedGemId: null,
+      drawnCards: [],
+      flipped: [false, false, false, false, false]
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-4');
+      }, 2200);
+    }
+
+    function setStage(next) {
+      state.stage = next;
+      document.getElementById('stage-hero').classList.toggle('hidden', next !== 'hero');
+      document.getElementById('stage-immersion').classList.toggle('hidden', next !== 'immersion');
+      document.getElementById('stage-reading').classList.toggle('hidden', next !== 'reading');
+      document.getElementById('btn-reset-top').classList.toggle('hidden', next === 'hero');
+
+      if (next === 'immersion') startImmersion();
+      if (next === 'reading') renderReadingStage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function typeLine(text, onDone) {
+      clearInterval(state.typingTimer);
+      const lineEl = document.getElementById('immersion-line');
+      lineEl.textContent = '';
+      state.isTyping = true;
+      let i = 0;
+      state.typingTimer = setInterval(() => {
+        lineEl.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) {
+          clearInterval(state.typingTimer);
+          state.isTyping = false;
+          if (onDone) onDone();
+        }
+      }, 24);
+    }
+
+    function startImmersion() {
+      state.lineIndex = 0;
+      state.selectedGemId = null;
+      document.getElementById('gem-tray-wrap').classList.add('hidden');
+      document.getElementById('btn-next-line').classList.remove('hidden');
+      document.getElementById('gem-status-hint').textContent = '시선이 머무는 원석을 선택하세요.';
+      renderGemTray();
+      typeLine(IMMERSION_LINES[0]);
+    }
+
+    function advanceDialogue() {
+      if (state.isTyping) {
+        clearInterval(state.typingTimer);
+        state.isTyping = false;
+        document.getElementById('immersion-line').textContent = IMMERSION_LINES[state.lineIndex];
+        if (state.lineIndex === IMMERSION_LINES.length - 1) revealGemTray();
+        return;
+      }
+      if (state.lineIndex < IMMERSION_LINES.length - 1) {
+        state.lineIndex++;
+        typeLine(IMMERSION_LINES[state.lineIndex], () => {
+          if (state.lineIndex === IMMERSION_LINES.length - 1) revealGemTray();
+        });
+      }
+    }
+
+    function revealGemTray() {
+      document.getElementById('btn-next-line').classList.add('hidden');
+      document.getElementById('gem-tray-wrap').classList.remove('hidden');
+    }
+
+    function renderGemTray() {
+      const tray = document.getElementById('gem-tray');
+      tray.innerHTML = GEMSTONES.map((gem) => {
+        const picked = state.selectedGemId === gem.id;
+        return `
+          <button
+            type="button"
+            data-gem-id="${gem.id}"
+            aria-label="${gem.label} 선택"
+            class="gem-btn group relative aspect-square w-full overflow-hidden rounded-xl border-2 border-amber-200/25 bg-[#120d18] focus:outline-none ${picked ? 'is-picked' : ''}"
+          >
+            <img
+              src="${gem.image}"
+              alt="${gem.label}"
+              class="h-full w-full object-cover"
+            />
+          </button>
+        `;
+      }).join('');
+
+      tray.querySelectorAll('.gem-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.selectedGemId) return;
+          const id = btn.getAttribute('data-gem-id');
+          state.selectedGemId = id;
+          renderGemTray();
+          document.getElementById('gem-status-hint').textContent = '카드를 펼치고 있습니다...';
+          const gem = GEMSTONES.find((g) => g.id === id) || GEMSTONES[0];
+          state.drawnCards = gem.spread.map((key) => CARDS[key]);
+          state.flipped = [false, false, false, false, false];
+          setTimeout(() => setStage('reading'), 500);
+        });
+      });
+    }
+
+    function buildCardSlotHtml(slotIndex) {
+      const slot = SLOTS[slotIndex];
+      const card = state.drawnCards[slotIndex];
+      const isFlipped = state.flipped[slotIndex];
+
+      return `
+        <div class="flex flex-col items-center">
+          <div class="mb-1.5 text-center">
+            <span class="font-serif-kr text-xs font-bold sm:text-sm ${slot.isAdvice ? 'text-amber-300' : 'text-amber-100'}">
+              ${slot.label}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            data-slot-idx="${slotIndex}"
+            class="tarot-slot card-scene group relative aspect-[2/3] w-full focus:outline-none"
+            aria-label="${slot.label} 카드 ${isFlipped ? card.name : '뒤집기'}"
+          >
+            <div class="card-inner ${isFlipped ? 'is-flipped' : ''}">
+              <!-- Tarot Card Back Image -->
+              <div class="card-face rounded-lg border ${slot.isAdvice ? 'border-amber-300/75 shadow-[0_0_18px_rgba(214,177,120,0.22)]' : 'border-amber-200/35'} bg-[#191321] transition group-hover:border-amber-300/85">
+                <img
+                  src="${CARD_BACK_IMG}"
+                  alt="${slot.label} 뒷면"
+                  class="h-full w-full object-cover"
+                />
+              </div>
+
+              <!-- Tarot Card Front Image -->
+              <div class="card-face card-front rounded-lg border ${slot.isAdvice ? 'border-amber-300/85 shadow-[0_0_20px_rgba(214,177,120,0.28)]' : 'border-amber-200/50'} bg-[#191321]">
+                <img
+                  src="${card.image}"
+                  alt="${card.name}"
+                  class="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+          </button>
+
+          <p class="mt-1.5 min-h-[1.25rem] text-center font-serif-kr text-[11px] font-medium text-amber-100/90 sm:text-xs">
+            ${isFlipped ? card.name : '<span class="text-stone-500">터치</span>'}
+          </p>
+        </div>
+      `;
+    }
+
+    function renderReadingStage() {
+      const gem = GEMSTONES.find((g) => g.id === state.selectedGemId) || GEMSTONES[0];
+      document.getElementById('reading-gem-thumb').src = gem.image;
+
+      // 4 cards in ONE horizontal row
+      document.getElementById('quarters-grid').innerHTML = [0, 1, 2, 3].map((i) => buildCardSlotHtml(i)).join('');
+      // 1 advice card centered below
+      document.getElementById('advice-slot-wrapper').innerHTML = buildCardSlotHtml(4);
+
+      document.querySelectorAll('.tarot-slot').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-slot-idx'));
+          if (!state.flipped[idx]) {
+            state.flipped[idx] = true;
+            renderReadingStage();
+          } else {
+            const target = document.getElementById('reading-item-' + idx);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      });
+
+      renderReadingList(gem);
+    }
+
+    function renderReadingList(gem) {
+      const listEl = document.getElementById('reading-list');
+      const flippedIndices = state.flipped
+        .map((f, idx) => (f ? idx : -1))
+        .filter((idx) => idx !== -1);
+
+      if (flippedIndices.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-xl border border-stone-800/80 bg-[#17111e] px-5 py-6 text-center text-sm text-stone-400">
+            위 카드를 뒤집으면 분기별 리딩과 조언이 이곳에 펼쳐집니다.
+          </div>
+        `;
+        return;
+      }
+
+      const allRevealed = flippedIndices.length === 5;
+      const itemsHtml = flippedIndices.map((idx) => {
+        const slot = SLOTS[idx];
+        const card = state.drawnCards[idx];
+        const text = slot.isAdvice ? card.adviceText : card.quarterText;
+        return `
+          <article
+            id="reading-item-${idx}"
+            class="fade-up flex flex-col gap-3 rounded-xl border ${
+              slot.isAdvice ? 'border-amber-300/45 bg-gradient-to-r from-amber-950/30 to-[#181220]' : 'border-stone-800 bg-[#181220]'
+            } p-4 sm:flex-row sm:items-start sm:gap-5 sm:p-5"
+          >
+            <img
+              src="${card.image}"
+              alt="${card.name}"
+              class="h-24 w-16 shrink-0 rounded border border-amber-200/35 object-cover sm:h-28 sm:w-[74px]"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded bg-amber-950/60 px-2 py-0.5 text-xs font-semibold text-amber-300">
+                  ${slot.isAdvice ? '✦ 추가 조언' : slot.label + ' (' + slot.sub + ')'}
+                </span>
+                <h3 class="font-serif-kr text-base font-bold text-amber-50">
+                  ${card.num}. ${card.name}
+                </h3>
+                <span class="text-xs text-stone-400">${card.keyword}</span>
+              </div>
+              <p class="mt-2.5 break-keep text-sm leading-relaxed text-stone-200">
+                ${text}
+              </p>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      const overviewHtml = allRevealed ? `
+        <div class="fade-up rounded-xl border border-amber-300/35 bg-[#1b1424] p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="font-serif-kr text-sm font-bold text-amber-200">전체 흐름 요약</p>
+            <button
+              id="btn-copy-reading"
+              type="button"
+              class="rounded-full border border-amber-300/40 bg-[#110d16] px-3.5 py-1.5 text-xs font-medium text-amber-200 transition hover:bg-amber-950/50"
+            >
+              리딩 복사하기
+            </button>
+          </div>
+          <p class="mt-2.5 break-keep text-sm leading-relaxed text-stone-200">${gem.overview}</p>
+        </div>
+      ` : '';
+
+      listEl.innerHTML = overviewHtml + itemsHtml;
+
+      const copyBtn = document.getElementById('btn-copy-reading');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const lines = [
+            `[마녀의 방 - 분기별 타로 제너럴 리딩]`,
+            gem.overview,
+            ...SLOTS.map((slot, i) => {
+              const c = state.drawnCards[i];
+              const body = slot.isAdvice ? c.adviceText : c.quarterText;
+              return `${slot.label}: ${c.name} - ${body}`;
+            })
+          ].join('\n');
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lines).then(
+              () => showToast('리딩 결과가 복사되었습니다.'),
+              () => fallbackCopy(lines)
+            );
+          } else {
+            fallbackCopy(lines);
+          }
+        });
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('리딩 결과가 복사되었습니다.');
+      } catch (e) {
+        showToast('복사에 실패했습니다.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Bindings
+    document.getElementById('btn-enter-room').addEventListener('click', () => setStage('immersion'));
+    document.getElementById('btn-home-top').addEventListener('click', () => setStage('hero'));
+    document.getElementById('btn-reset-top').addEventListener('click', () => setStage('hero'));
+    document.getElementById('btn-next-line').addEventListener('click', advanceDialogue);
+    document.getElementById('immersion-line').addEventListener('click', advanceDialogue);
+    document.getElementById('btn-repick-gem').addEventListener('click', () => {
+      state.stage = 'immersion';
+      document.getElementById('stage-hero').classList.add('hidden');
+      document.getElementById('stage-reading').classList.add('hidden');
+      document.getElementById('stage-immersion').classList.remove('hidden');
+      state.selectedGemId = null;
+      state.lineIndex = IMMERSION_LINES.length - 1;
+      document.getElementById('immersion-line').textContent = IMMERSION_LINES[state.lineIndex];
+      document.getElementById('gem-status-hint').textContent = '시선이 머무는 원석을 선택하세요.';
+      renderGemTray();
+      revealGemTray();
+    });
+    document.getElementById('btn-reveal-all').addEventListener('click', () => {
+      state.flipped = [true, true, true, true, true];
+      renderReadingStage();
+    });
+
+    setStage('hero');
+  </script>
+</body>
+</html>
